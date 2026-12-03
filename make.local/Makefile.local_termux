@@ -1,9 +1,14 @@
-DEFINES := -DUSE_ALTERNATIVE_TIME
+DEFINES += -DUSE_ALTERNATIVE_TIME
 DEFINES += -DNDEBUG -DEIGEN_NO_DEBUG
+DEFINES += -DDIVERGE_QNAN_DISABLE_CLANG_OPTS
 INCLUDES += -I/data/data/com.termux/files/usr/include/openblas/ \
 	    -I$(HOME)/software/include
-CXXFLAGS += -Ofast -mtune=native
-CFLAGS += -Ofast -mtune=native
+CXXFLAGS += -O3 -ffast-math -mtune=native
+CFLAGS += -O3 -ffast-math -mtune=native
+DEFINES += -Wno-unused-function -Wno-c2y-extensions \
+           -Wno-deprecated-declarations \
+           -Wno-nan-infinity-disabled \
+	   -Wno-return-type-c-linkage
 
 # requires installation of fftw in $(HOME)/software
 
