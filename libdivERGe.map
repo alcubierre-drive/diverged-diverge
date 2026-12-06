@@ -341,6 +341,9 @@ DIVERGE_UNSTABLE {
         single_gemm_Xt_free;
         single_gemm_Xt_init;
         single_gemm_adjoint;
+        single_gemm_parallel;
+        single_gemm_parallel_begin;
+        single_gemm_parallel_end;
         single_gemm_serial;
         single_square_gemm;
         single_svd;

@@ -127,6 +127,12 @@ static void stepper_loop( tu_stepper_t* s, char chan, complex128_t* dest, comple
     if (eig && diverge_flow_step_eigchan_in_step( eig, chan, buf, scale )) goto step_aborted; \
 }
 
+// copy-out of projected vertices; only if buffer is non-NULL
+#define PROJ_CPY( chan, buf ) { \
+    if (s->proj_vert_##chan) \
+        memcpy(s->proj_vert_##chan, buf, sizeof*buf * s->full_vert_size); \
+}
+
 int tu_stepper_euler( tu_stepper_t* s, tu_vertex_t* v, double lambda, double dlambda, double maxs[6],
         diverge_flow_step_t* eig ) {
     double flow_step_tick = diverge_mpi_wtime();
@@ -174,6 +180,7 @@ int tu_stepper_euler( tu_stepper_t* s, tu_vertex_t* v, double lambda, double dla
                     TICK_TOCK( s->w_time_projection, C_projection(s->internal_vertex->Dch, v, s->proj) );
                     if (v->elph && v->ph_to_C) tu_data_phonons_gen_vert( v->tu_ph, lambda, v->Dch, -1.0 );
                     EIG_HOOK( 'm', s->internal_vertex->Dch, -1.0 );
+                    PROJ_CPY( C, s->internal_vertex->Dch );
 
                     // C diagram saved into Cch array
                     TICK_TOCK( s->w_time_product, tu_vertex_product(s->internal_vertex->Cch,
@@ -192,6 +199,7 @@ int tu_stepper_euler( tu_stepper_t* s, tu_vertex_t* v, double lambda, double dla
                         s->internal_vertex->projection_helper[ii] -= 0.5*s->internal_vertex->Dch[ii];
                     // 'h' = 2*P_D - P_C
                     EIG_HOOK( 'h', s->internal_vertex->projection_helper, 2.0 );
+                    PROJ_CPY( D, s->internal_vertex->projection_helper );
 
                     // calcualte the D diagrams and save into Dch array
                     TICK_TOCK( s->w_time_product, tu_vertex_product(s->internal_vertex->Dch,
@@ -211,6 +219,7 @@ int tu_stepper_euler( tu_stepper_t* s, tu_vertex_t* v, double lambda, double dla
                                 v, s->proj) );
                     if (v->elph && v->ph_to_C) tu_data_phonons_gen_vert( v->tu_ph, lambda, v->Dch, -1.0 );
                     EIG_HOOK( 'm', s->internal_vertex->projection_helper, -1.0 );
+                    PROJ_CPY( C, s->internal_vertex->projection_helper );
 
                     TICK_TOCK( s->w_time_product, tu_vertex_product(s->internal_vertex->Cch,
                                 s->internal_vertex->projection_helper,
@@ -223,6 +232,7 @@ int tu_stepper_euler( tu_stepper_t* s, tu_vertex_t* v, double lambda, double dla
                                 v, s->proj) );
                     if (v->elph && v->ph_to_D) tu_data_phonons_gen_vert( v->tu_ph, 0.0, v->Dch, -1.0 );
                     EIG_HOOK( 'h', s->internal_vertex->projection_helper, 1.0 );
+                    PROJ_CPY( D, s->internal_vertex->projection_helper );
 
                     TICK_TOCK( s->w_time_product, tu_vertex_product(s->internal_vertex->Dch,
                                 s->internal_vertex->projection_helper,
@@ -240,6 +250,7 @@ int tu_stepper_euler( tu_stepper_t* s, tu_vertex_t* v, double lambda, double dla
                 if (v->elph && v->ph_to_C) tu_data_phonons_gen_vert( v->tu_ph, lambda, v->Dch, -1.0 );
                 if (v->elph && v->ph_to_C) tu_data_phonons_gen_vert( v->tu_ph,    0.0, v->Cch,  1.0 );
                 EIG_HOOK( 'c', s->internal_vertex->projection_helper, 1.0 );
+                PROJ_CPY( C, s->internal_vertex->projection_helper );
             }}
 
             if (s->channel_selection[1] || s->channel_selection[2]) {
@@ -263,6 +274,7 @@ int tu_stepper_euler( tu_stepper_t* s, tu_vertex_t* v, double lambda, double dla
                 if (v->elph && v->ph_to_D) tu_data_phonons_gen_vert( v->tu_ph,    0.0, v->Dch, -1.0 );
                 if (v->elph && v->ph_to_D) tu_data_phonons_gen_vert( v->tu_ph, lambda, v->Cch,  1.0 );
                 EIG_HOOK( 'd', s->internal_vertex->projection_helper, 1.0 );
+                PROJ_CPY( D, s->internal_vertex->projection_helper );
             }}
 
             if (s->channel_selection[2]) {
@@ -281,6 +293,7 @@ int tu_stepper_euler( tu_stepper_t* s, tu_vertex_t* v, double lambda, double dla
             if (v->elph && v->ph_to_P)            tu_data_phonons_gen_vert( v->tu_ph, lambda, v->Dch, -1.0 );
             if (v->elph && v->ph_to_P && !v->SU2) tu_data_phonons_gen_vert( v->tu_ph, lambda, v->Cch,  1.0 );
             EIG_HOOK( 'p', v->projection_helper, 1.0 );
+            PROJ_CPY( P, v->projection_helper );
         }
 
             stepper_loop( s, 'P', s->internal_vertex->pp_bubble_int, s->kat_pp );
