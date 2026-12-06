@@ -43,6 +43,8 @@ struct tu_stepper_t {
     diverge_timing_t timings[64];
 
     uint64_t channel_product_ignore_map;
+    // if non-NULL copy the projected vertex here. For SU(2) the channels are P, C, D-C/2.
+    complex128_t *proj_vert_P, *proj_vert_C, *proj_vert_D;
 };
 
 #ifdef __cplusplus
