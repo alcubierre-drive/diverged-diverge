@@ -1154,6 +1154,10 @@ if not _libs["divERGe"] is None:
     max_dist_iobi.argtypes = None
     max_dist_iobi.restype = c_double
 
+    model_ibz_path_skip_segment = _libs["divERGe"].get("diverge_model_ibz_path_skip_segment", "cdecl")
+    model_ibz_path_skip_segment.argtypes = None
+    model_ibz_path_skip_segment.restype = c_double
+
     model_internals_tu = _libs["divERGe"].get("diverge_model_internals_tu", "cdecl")
     model_internals_tu.argtypes = [POINTER(model_t), c_double]
     model_internals_tu.restype = None
