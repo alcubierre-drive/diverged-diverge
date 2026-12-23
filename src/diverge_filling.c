@@ -52,13 +52,15 @@ double diverge_model_set_filling( diverge_model_t* model, double* E, index_t nb,
     dblsort( E_cpy, nk*nb, diverge_omp_num_threads(), 0 );
 
     if (fnan_isnan(nu)) {
-        double nu_fac = fnan_isnan(fnan_isnan(nu)) ? 1.0 : fnan_get(nu);
-        double nu_add = fnan_isnan(fnan_isnan(nu)) ? fnan_get(fnan_get(nu)) : 0.0;
+        double n = fnan_get(nu);
+        double nu_fac = fnan_isnan(n) ? 1.0 : n;
+        double nu_add = fnan_isnan(n) ? fnan_get(n) : 0.0;
         index_t kb = 0;
         for (; kb<nk*nb; ++kb) if (E_cpy[kb] > 0) break;
         nu = (double)kb / (double)(nk*nb);
         mpi_log_printf("nu = %.3f×%.3f+%.3f = %.3f\n", nu, nu_fac, nu_add, nu*nu_fac+nu_add);
         nu *= nu_fac;
+        nu += nu_add;
     }
 
     double idx_frac = nu * (double)(nk*nb) - 0.5;
