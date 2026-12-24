@@ -184,6 +184,10 @@ compile time but rather at runtime; and steered using
 |                                    | GPUs: limit for the GEMM buffers of each device (at most half|
 |                                    | of the memory that is still free)                            |
 +------------------------------------+--------------------------------------------------------------+
+|``int tu_gemm_loop_gpu_precision``  | precision of the GEMMs on GPUs with ``tu_which_fft_red=4``:  |
+|                                    | ``0``: FP64, ``1``: FP48 (two floats per number), ``2``: FP32|
+|                                    | Default (``-1``): FP48 on GPUs with slow FP64, FP64 on others|
++------------------------------------+--------------------------------------------------------------+
 |``const char* fnptr``               | object is a ``struct { void (*fn)(void); }*``; stores a      |
 |                                    | pointer to the internal function named by the value (one of  |
 |                                    | ``{P,C,D}_projection``) in its ``fn`` member                 |
@@ -369,6 +373,8 @@ written (i.e., the variable can be either *defined* or *not*), or
 |``TU_POST_USE_BATCHED_SVD_U``                     | use the U-matrix of the SVD instead of the V-matrix for vertex diagonalization in TU post         |
 +--------------------------------------------------+---------------------------------------------------------------------------------------------------+
 |``TU_PROJ_TIMING``                                | enable fine projection timing in TU                                                               |
++--------------------------------------------------+---------------------------------------------------------------------------------------------------+
+|``TU_LOOP_GPU_TIMING``                            | enable fine timing of the GEMM based loop on GPUs in TU (synchronizes the GPU after each phase)   |
 +--------------------------------------------------+---------------------------------------------------------------------------------------------------+
 |``TU_VERTEX_RECO_GPU_ZGEMM``                      | use ``cublasXt_zgemm`` for the optimized TU vertex reco, only faster for large formfactor counts  |
 +--------------------------------------------------+---------------------------------------------------------------------------------------------------+

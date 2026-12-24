@@ -159,9 +159,11 @@ void cuda_setup_prop_descr( cuda_prop_descr_t* cp, index_t task_spin,
         index_t tasks_dist, const index_t* nkpts, const index_t* nkpts_coarse,
         double offload_cpu/*=0.1*/ );
 void cuda_delete_prop_descr( cuda_prop_descr_t* cp );
-#ifdef USE_CUDA
+
+// these two are in propagator_gpu_gemm.cu
 void tu_loop_gemm_gpu_free( cuda_prop_descr_t* cp );
-#endif
+// 0: FP64, 1: FP48 (double-single), 2: FP32, others: automatic (FP64 or FP48)
+void tu_loop_gemm_gpu_set_precision( int precision );
 
 // globals
 typedef struct {

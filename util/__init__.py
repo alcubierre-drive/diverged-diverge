@@ -77,6 +77,7 @@ if not _libs["divERGe"] is None:
         '_DIVERGE_UNIQUE_ORBFF_FIND_HASHTABLE',
         '_TU_POST_USE_BATCHED_SVD_U',
         '_TU_PROJ_TIMING',
+        '_TU_LOOP_GPU_TIMING',
         '_TU_PROJ_BLOCK_BYTES',
         '_TU_VERTEX_RECO_GPU_ZGEMM',
         '_LDOS_KERNEL_GPU_DEV_MAXNOS',
@@ -174,6 +175,7 @@ if not _libs["divERGe"] is None:
         ('_DIVERGE_UNIQUE_ORBFF_FIND_HASHTABLE',       c_int64),
         ('_TU_POST_USE_BATCHED_SVD_U',                 c_int64),
         ('_TU_PROJ_TIMING',                            c_int64),
+        ('_TU_LOOP_GPU_TIMING',                        c_int64),
         ('_TU_PROJ_BLOCK_BYTES',                       c_int64),
         ('_TU_VERTEX_RECO_GPU_ZGEMM',                  c_int64),
         ('_LDOS_KERNEL_GPU_DEV_MAXNOS',                c_int64),
@@ -213,7 +215,7 @@ if not _libs["divERGe"] is None:
         ('_DIVERGE_OLD_W90_READER',                    c_int64),
         ('_DIVERGE_TU_PROJ_TO_R_VTREE',                c_int64),
         ('_XVTREE_ALIGNMENT_PRINT',                    c_int64),
-        ('_PADDING',                                   c_char * 16),
+        ('_PADDING',                                   c_char * 8),
         # char arrays last, so that everything before them stays aligned
         ('_CUBLAS_BATCHED_GEMM_CALL',                  struct_str1024_t),
         ('_CUDA_VERSION_STR',                          struct_str1024_t),
@@ -277,6 +279,7 @@ if not _libs["divERGe"] is None:
     DIVERGE_UNIQUE_ORBFF_FIND_HASHTABLE       = _CONSTANTS_._DIVERGE_UNIQUE_ORBFF_FIND_HASHTABLE
     TU_POST_USE_BATCHED_SVD_U                 = _CONSTANTS_._TU_POST_USE_BATCHED_SVD_U
     TU_PROJ_TIMING                            = _CONSTANTS_._TU_PROJ_TIMING
+    TU_LOOP_GPU_TIMING                        = _CONSTANTS_._TU_LOOP_GPU_TIMING
     TU_PROJ_BLOCK_BYTES                       = _CONSTANTS_._TU_PROJ_BLOCK_BYTES
     TU_VERTEX_RECO_GPU_ZGEMM                  = _CONSTANTS_._TU_VERTEX_RECO_GPU_ZGEMM
     LDOS_KERNEL_GPU_DEV_MAXNOS                = _CONSTANTS_._LDOS_KERNEL_GPU_DEV_MAXNOS

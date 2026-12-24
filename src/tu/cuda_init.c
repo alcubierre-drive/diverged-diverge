@@ -95,6 +95,8 @@ void cuda_delete_prop_descr(cuda_prop_descr_t* cp) {
 void cuda_delete_prop_descr(cuda_prop_descr_t* cp) {(void)cp;}
 void cuda_setup( void ) {}
 void cuda_deconstruct( void ) {}
+void tu_loop_gemm_gpu_free( cuda_prop_descr_t* cp ) {(void)cp;}
+void tu_loop_gemm_gpu_set_precision( int precision ) {(void)precision;}
 #endif // USE_CUDA
 
 void cuda_reset_prop_descr(cuda_prop_descr_t* cp,index_t tasks_spin, index_t tasks_dist, double offload_cpu) {

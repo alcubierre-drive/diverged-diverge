@@ -6,6 +6,7 @@
 #include "diverge_flow_step_internal.h"
 
 #include "tu/diverge_interface.h"
+#include "tu/cuda_init.h"
 #include "tu/projection.h"
 #include "tu/projection_handler.h"
 
@@ -101,6 +102,9 @@ void diverge_model_hack( diverge_model_t* m, const char* key_, const char* val )
     }
     CHECKKEY("tu_gemm_loop_mem") {
         TU_INTERNALS->gemm_loop_mem_GiB = atof(val);
+    }
+    CHECKKEY("tu_gemm_loop_gpu_precision") {
+        tu_loop_gemm_gpu_set_precision( atoi(val) );
     }
     CHECKKEY("tu_which_fft_greens") {
         TU_INTERNALS->which_fft_greens = (tu_fft_algorithm_t)atoi(val);
