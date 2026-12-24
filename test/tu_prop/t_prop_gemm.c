@@ -13,6 +13,7 @@
 #include "../../src/tu/propagator_details.h"
 #include "../helper_functions.h"
 #include "../models/all.h"
+#include "../../src/misc/compilation_status.h"
 
 #define GEMM_LAMBDA 0.3
 #define GEMM_TOL 1e-12
@@ -164,6 +165,75 @@ CT_TEST_NAME(tu_prop_gemm_square, "tu_prop,gemm,square") {
     diverge_model_t* m = KWARGS(gen_square_lat_hub, .nkx=8, .nky=6, .lx=1, .ly=1, .nkxf=3, .nkyf=1);
     diverge_model_internals_tu( m, 2.1 );
     gemm_vs_default( m );
+    diverge_model_free( m );
+}
+
+// GPU: gemm vs FFT loop, both through the same _red interface. Tiny memory
+// limits force splitting into many small GEMMs.
+static void gpu_gemm_vs_fft( diverge_model_t* m ) {
+    tu_data_t* tu_data = (tu_data_t*)m->internals->tu_data;
+    if (!tu_data->use_reduced_loop) return;
+    const double mems[] = { 4.0, 1.e-4, 1.e-12 };
+    tu_prop_t* t = tu_prop_init( m );
+    allocate_GPU_memory( t );
+    const index_t sz = t->my_nk*POW2(t->n_orbff*POW2(t->n_spin));
+    complex128_t* L1 = calloc( sz, sizeof*L1 );
+    complex128_t* L2 = calloc( sz, sizeof*L2 );
+    complex128_t* self = random_self( m, 0.3 );
+    tu_prop_GF_zero_T( t, I128*GEMM_LAMBDA, self );
+    const tu_fft_algorithm_t red0 = tu_data->which_fft_red;
+    tu_data->which_fft_red = tu_fft_algorithm_gemm;
+    for (int i=0; i<3; ++i) {
+        const double mem0 = tu_data->gemm_loop_mem_GiB;
+        tu_data->gemm_loop_mem_GiB = mems[i];
+        tu_prop_t* tg = tu_prop_init( m );
+        tu_data->gemm_loop_mem_GiB = mem0;
+        CT_CHECK( tg->cuda_descr.loop_gemm );
+        allocate_GPU_memory( tg );
+        tu_prop_GF_zero_T( tg, I128*GEMM_LAMBDA, self );
+        for (int repeat=0; repeat<2; ++repeat)
+        for (int pp=0; pp<2; ++pp) {
+            (pp ? S_pp_loop_static_red_gpu : S_ph_loop_static_red_gpu)( t, L1 );
+            (pp ? S_pp_loop_static_red_gpu : S_ph_loop_static_red_gpu)( tg, L2 );
+            CT_CHECK( maxabs(L1, sz) > 0.0 );
+            CT_CHECK( check_equal_cd( L1, L2, sz, GEMM_TOL*MAX(1.0, maxabs(L1, sz)) ) );
+        }
+        tu_prop_free( tg );
+    }
+    tu_data->which_fft_red = red0;
+    free( self );
+    free( L2 );
+    free( L1 );
+    tu_prop_free( t );
+}
+
+static inline int skip_gpu_gemm( void ) {
+    return sizeof(gf_complex_t) != sizeof(complex128_t) || diverge_compilation_status_mpi() ||
+        !diverge_compilation_status_cuda(NULL);
+}
+
+CT_TEST_NAME(tu_prop_gemm_gpu_random, "tu_prop,gemm,gpu,random") {
+    if (skip_gpu_gemm()) return;
+    diverge_model_t* m = KWARGS(gen_random, .nkx=4, .nky=4);
+    set_fine( m, 3, 2 );
+    diverge_model_internals_tu( m, 2.1 );
+    gpu_gemm_vs_fft( m );
+    diverge_model_free( m );
+}
+
+CT_TEST_NAME(tu_prop_gemm_gpu_rashba_sym, "tu_prop,gemm,gpu,rashba:sym") {
+    if (skip_gpu_gemm()) return;
+    diverge_model_t* m = KWARGS(gen_square_lat_rashba_sym, .nkx=6, .nky=6, .nkxf=3, .nkyf=3);
+    diverge_model_internals_tu( m, 2.1 );
+    gpu_gemm_vs_fft( m );
+    diverge_model_free( m );
+}
+
+CT_TEST_NAME(tu_prop_gemm_gpu_honeycomb, "tu_prop,gemm,gpu,honeycomb") {
+    if (skip_gpu_gemm()) return;
+    diverge_model_t* m = KWARGS(gen_honeycomb_lat_hub_sym, .nkx=6, .nky=6, .nkxf=2, .nkyf=3);
+    diverge_model_internals_tu( m, 1.5 );
+    gpu_gemm_vs_fft( m );
     diverge_model_free( m );
 }
 

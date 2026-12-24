@@ -105,6 +105,8 @@ tu_prop_t* tu_prop_init( diverge_model_t* model ) {
     index_t nkff[3]; for (int i=0; i<3; ++i) nkff[i] = model->nk[i] * model->nkf[i];
 
     cuda_setup_prop_descr(&t->cuda_descr, task_spin, tasks_dist, nkff, model->nk, t->tu_data->offload_cpu);
+    t->cuda_descr.loop_gemm = (t->which_fft_red == tu_fft_algorithm_gemm);
+    t->cuda_descr.loop_gemm_mem_GiB = t->tu_data->gemm_loop_mem_GiB;
 
     mpi_vrb_printf( "TU-loop: using GF of %.2fGiB\n",
             (double)(sizeof(complex128_t)*t->nktot*POW2(t->n_spin*t->n_orb)) / (1024.*1024.*1024.) );

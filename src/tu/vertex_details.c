@@ -126,6 +126,8 @@ void tu_vertex_initialize_GPU_memory( tu_vertex_t* V, tu_projection_t* proj, tu_
             prop_memsize[2] = ensure_align(sizeof(cuDoubleComplex)*nktot*2); // GF_fft
             prop_memsize[3] = ensure_align(sizeof(cuDoubleComplex)*nktot*2); // GF_fft_conj
             cloop->prop_preload_full_gf = false;
+            if (cloop->loop_gemm)
+                mpi_wrn_printf("GF does not fit on GPU, cannot use the gemm loop there\n");
             all_propmem = 0;
             for (index_t mem=0; mem<10; ++mem)
                 all_propmem += prop_memsize[mem];

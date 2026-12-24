@@ -24,6 +24,7 @@ extern "C" {
 
 typedef struct cuda_prop_descr_t cuda_prop_descr_t;
 typedef struct cuda_proj_descr_t cuda_proj_descr_t;
+typedef struct tu_loop_gemm_gpu_t tu_loop_gemm_gpu_t;
 
 struct cuda_prop_descr_t {
     bool prop_has_gpu_setup;
@@ -63,6 +64,11 @@ struct cuda_prop_descr_t {
     cuDoubleComplex* buf_GG_coarse[32];
     cuDoubleComplex* buf_res[32];
     cuDoubleComplex* fft_workspace_coarse[32];
+
+    // tu_fft_algorithm_gemm for the reduced loop (propagator_gpu_gemm.cu)
+    bool loop_gemm;
+    double loop_gemm_mem_GiB;
+    tu_loop_gemm_gpu_t* gemm_state;
 };
 
 #ifndef __cplusplus
@@ -101,6 +107,10 @@ static const cuda_prop_descr_t cuda_prop_defaults = {
     .buf_GG_coarse = {0},
     .buf_res = {0},
     .fft_workspace_coarse = {0},
+
+    .loop_gemm = false,
+    .loop_gemm_mem_GiB = 4.0,
+    .gemm_state = NULL,
 };
 #endif // __cplusplus
 cuda_prop_descr_t cuda_prop_defaults_CPP( void );
@@ -149,6 +159,9 @@ void cuda_setup_prop_descr( cuda_prop_descr_t* cp, index_t task_spin,
         index_t tasks_dist, const index_t* nkpts, const index_t* nkpts_coarse,
         double offload_cpu/*=0.1*/ );
 void cuda_delete_prop_descr( cuda_prop_descr_t* cp );
+#ifdef USE_CUDA
+void tu_loop_gemm_gpu_free( cuda_prop_descr_t* cp );
+#endif
 
 // globals
 typedef struct {

@@ -79,6 +79,7 @@ void cuda_delete_prop_descr(cuda_prop_descr_t* cp) {
     if(!cp->prop_has_gpu_setup)
         return;
     cp->prop_has_gpu_setup = false;
+    tu_loop_gemm_gpu_free(cp);
     for(int i = 0; i<tu_gpu_info_global.tu_num_of_devices;++i) {
         CUDA_CHECK( cudaSetDevice(i) );
         CUFFT_CHECK(cufftDestroy(cp->gpu_fft_coarse[i]));

@@ -270,6 +270,12 @@ void ph_bubble_momenta_handler_fft_red( cuda_prop_descr_t* __restrict__ cp,
         const index_t* const __restrict__ mi_to_Rin, const index_t* const __restrict__ umi_l,
         const index_t* const __restrict__ umi_r, const index_t n_unique_pairs,
         cbytes_t* __restrict__ L_touched_map ) {
+    if (cp->loop_gemm && cp->prop_preload_full_gf) {
+        tu_loop_gemm_gpu( cp, false, L, GF, GFconj, n_orb, n_orbff, n_spin, nktot, my_nk, nkref, c2c_map,
+                nkref_coarse, mi_to_ofrom, mi_to_oto, mi_to_Rin, umi_l, umi_r, n_unique_pairs,
+                L_touched_map );
+        return;
+    }
     cuda_setup();
     memset(L,0,POW4(n_spin)*POW2(n_orbff)*my_nk*sizeof(complex128_t));
     tu_gpu_info_t ii = tu_gpu_info();
@@ -384,6 +390,12 @@ void pp_bubble_momenta_handler_fft_red( cuda_prop_descr_t* __restrict__ cp,
         const index_t* const __restrict__ mi_to_Rin, const index_t* const __restrict__ umi_l,
         const index_t* const __restrict__ umi_r, const index_t n_unique_pairs,
         cbytes_t* __restrict__ L_touched_map ) {
+    if (cp->loop_gemm && cp->prop_preload_full_gf) {
+        tu_loop_gemm_gpu( cp, true, L, GF, GFconj, n_orb, n_orbff, n_spin, nktot, my_nk, nkref, c2c_map,
+                nkref_coarse, mi_to_ofrom, mi_to_oto, mi_to_Rin, umi_l, umi_r, n_unique_pairs,
+                L_touched_map );
+        return;
+    }
     cuda_setup();
     memset(L,0,POW4(n_spin)*POW2(n_orbff)*my_nk*sizeof(complex128_t));
     tu_gpu_info_t ii = tu_gpu_info();

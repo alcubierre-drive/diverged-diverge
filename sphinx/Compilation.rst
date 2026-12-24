@@ -156,7 +156,8 @@ compile time but rather at runtime; and steered using
 |                                    | generation                                                   |
 +------------------------------------+--------------------------------------------------------------+
 |``int tu_which_fft_red``            | swap the FFT algorithm for the reduced TU propagator         |
-|                                    | generation                                                   |
+|                                    | generation. In CUDA builds, ``4`` (``gemm``) also selects the|
+|                                    | ZGEMM based loop on GPUs (if the Green's function fits there)|
 +------------------------------------+--------------------------------------------------------------+
 |``model_shared_gf``                 | put the Green's function in node-global shared memory and    |
 |                                    | overwrite the :c:member:`Green's function generator          |
@@ -179,7 +180,9 @@ compile time but rather at runtime; and steered using
 |                                    | the value of ``OMP_NUM_THREADS``.                            |
 +------------------------------------+--------------------------------------------------------------+
 |``double tu_gemm_loop_mem``         | maximum size (GiB) of the result buffer in the ``gemm``      |
-|                                    | algorithm (``tu_which_fft_{simple,red}=4``); default 4       |
+|                                    | algorithm (``tu_which_fft_{simple,red}=4``); default 4. On   |
+|                                    | GPUs: limit for the GEMM buffers of each device (at most half|
+|                                    | of the memory that is still free)                            |
 +------------------------------------+--------------------------------------------------------------+
 |``const char* fnptr``               | object is a ``struct { void (*fn)(void); }*``; stores a      |
 |                                    | pointer to the internal function named by the value (one of  |
